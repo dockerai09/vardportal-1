@@ -1,0 +1,6 @@
+# Normalize line endings in the repo; checkout follows platform defaults.
+* text=auto
+
+# sh chokes on CRLF — these must stay LF everywhere.
+.githooks/* text eol=lf
+*.sh text eol=lf
