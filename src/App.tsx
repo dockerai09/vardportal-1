@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -17,7 +17,6 @@ import LiveEncounter from './features/journalautomatisering/LiveEncounter';
 import NoteEditor from './features/journalautomatisering/NoteEditor';
 import { AuthProvider } from './services/auth';
 import { NoteProvider } from './services/noteStore';
-import { Link } from 'react-router-dom';
 
 function NotFound() {
   return (
