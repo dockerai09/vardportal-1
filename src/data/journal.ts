@@ -1,0 +1,320 @@
+import type { Caretaker, JournalNote, Patient } from '../types';
+
+export const caretakers: Caretaker[] = [
+  { id: 'c1', name: 'Anna Lindqvist', role: 'Undersköterska', profession: 'Undersköterska', hsaId: 'SE2321000016-1A2B', unit: 'Hemtjänst Södermalm Nord', department: 'Hemtjänst Södermalm Nord' },
+  { id: 'c2', name: 'Johan Persson', role: 'Sjuksköterska', profession: 'Sjuksköterska', hsaId: 'SE2321000016-3C4D', unit: 'Hemtjänst Södermalm Nord', department: 'Hemtjänst Södermalm Nord' },
+  { id: 'c3', name: 'Meriem Haddad', role: 'Undersköterska', profession: 'Undersköterska', hsaId: 'SE2321000016-5E6F', unit: 'Särskilt boende Rosengården', department: 'Särskilt boende Rosengården' },
+  { id: 'c4', name: 'Enxhi Sharra', role: 'Sjuksköterska', profession: 'Sjuksköterska', hsaId: 'SE2321000016-7G8H', unit: 'Norra Stockholms psykiatri', department: 'NSP-Avdelning 25' },
+  { id: 'c5', name: 'Andreas Luiga', role: 'Skötare', profession: 'Undersköterska', hsaId: 'SE2321000016-9I0J', unit: 'Norra Stockholms psykiatri', department: 'NSP-Avdelning 25' },
+  { id: 'c8', name: 'Anthon Bergius', role: 'Sjuksköterska', profession: 'Sjuksköterska', hsaId: 'SE2321000016-1P2Q', unit: 'Norra Stockholms psykiatri', department: 'NSP-Avdelning 25' },
+  { id: 'c6', name: 'Dr. Elin Wahlström', role: 'Specialistläkare, allmänmedicin', profession: 'Läkare', hsaId: 'SE2321000016-2K3L', unit: 'Capio Vårdcentral Kungsholmen', department: 'Allmänmedicin' },
+  { id: 'c7', name: 'Dr. Samuel Okonkwo', role: 'Överläkare, psykiatri', profession: 'Läkare', hsaId: 'SE2321000016-4M5N', unit: 'Norra Stockholms psykiatri', department: 'NSP-Avdelning 25' },
+];
+
+export const patients: Patient[] = [
+  {
+    id: 'p1',
+    name: 'Britta Nilsson',
+    personnummer: '19380214-••••',
+    birthYear: 1938,
+    unit: 'Hemtjänst Södermalm Nord',
+    carePlan: 'Stöd vid morgon- och kvällsrutin, påminnelse om läkemedel, promenad 2 ggr/vecka.',
+    alerts: ['Penicillinallergi', 'Fallrisk – rollator inomhus'],
+  },
+  {
+    id: 'p2',
+    name: 'Karl-Erik Sandberg',
+    personnummer: '19451103-••••',
+    birthYear: 1945,
+    unit: 'Hemtjänst Södermalm Nord',
+    carePlan: 'Insulingivning morgon och kväll, hjälp med inköp, blodsockerkontroll.',
+    alerts: ['Diabetes typ 2', 'Nedsatt syn'],
+  },
+  {
+    id: 'p3',
+    name: 'Ingegerd Holm',
+    personnummer: '19310927-••••',
+    birthYear: 1931,
+    unit: 'Särskilt boende Rosengården',
+    carePlan: 'Total omvårdnad, trycksårsprofylax, vändschema var 3:e timme.',
+    alerts: ['Trycksårsrisk – Norton 12', 'Sväljsvårigheter – konsistensanpassad kost'],
+  },
+  {
+    id: 'p4',
+    name: 'Amir Haddadi',
+    personnummer: '19880619-••••',
+    birthYear: 1988,
+    unit: 'NSP-Avdelning 25',
+    carePlan: 'Frivillig vård enligt HSL. Dagliga stödsamtal, sömnregistrering, planerad utevistelse med anhörig.',
+    alerts: ['Tidigare suicidtankar – riskbedömning dagligen', 'Dåsighet av kvällsmedicinering'],
+  },
+  {
+    id: 'p5',
+    name: 'Lovisa Ekström',
+    personnummer: '19760502-••••',
+    birthYear: 1976,
+    unit: 'Capio Vårdcentral Kungsholmen',
+    carePlan: 'Årskontroll typ 2-diabetes och blodtryck. Uppföljning av metforminbehandling.',
+    alerts: ['Diabetes typ 2', 'Hypertoni'],
+  },
+];
+
+export const seedNotes: JournalNote[] = [
+  {
+    id: 'n-1001',
+    patientId: 'p1',
+    caretakerId: 'c1',
+    templateId: 'omvardnad',
+    createdAt: '2026-08-22T07:42:00+02:00',
+    signedAt: '2026-08-22T07:58:00+02:00',
+    status: 'signed',
+    source:
+      'Morgonbesök hos Britta. Hon var uppe när jag kom och hade sovit bra. Klagade lite på stelhet i höger höft. Hjälpte till med dusch och påklädning. Tog sina morgonmediciner enligt dosett. Vi gick en kort promenad i trapphuset. Ingen yrsel. Planerar att följa upp höften vid nästa besök.',
+    sections: [
+      { sokord: 'Kontaktorsak', text: 'Planerat morgonbesök enligt genomförandeplan.', confidence: 0.95 },
+      { sokord: 'Anamnes', text: 'Uppgav att hon sovit bra. Klagade på stelhet i höger höft.', confidence: 0.91 },
+      { sokord: 'Status', text: 'Vaken och orienterad. Ingen yrsel. Går med rollator utan svårighet.', confidence: 0.86 },
+      { sokord: 'Bedömning', text: 'Stabilt allmäntillstånd. Lätt ledstelhet höger höft utan funktionspåverkan.', confidence: 0.74 },
+      { sokord: 'Åtgärd', text: 'Assisterat vid dusch och påklädning. Läkemedel givna enligt dosett. Kort gångträning i trapphus.', confidence: 0.93 },
+      { sokord: 'Planering', text: 'Följ upp höftstelhet vid nästa besök. Kontakta sjuksköterska vid försämring.', confidence: 0.88 },
+    ],
+    codes: [
+      { system: 'KVÅ', code: 'AV025', label: 'Hjälp vid personlig hygien', confidence: 0.92, accepted: true },
+      { system: 'KVÅ', code: 'DT016', label: 'Läkemedelsadministrering', confidence: 0.89, accepted: true },
+      { system: 'KVÅ', code: 'QV003', label: 'Gångträning', confidence: 0.71, accepted: true },
+    ],
+    audit: [
+      { at: '2026-08-22T07:42:00+02:00', actor: 'Anna Lindqvist', action: 'Utkast skapat från diktering' },
+      { at: '2026-08-22T07:51:00+02:00', actor: 'Anna Lindqvist', action: 'Redigerade sökord: Bedömning' },
+      { at: '2026-08-22T07:58:00+02:00', actor: 'Anna Lindqvist', action: 'Signerade anteckningen' },
+    ],
+  },
+  {
+    id: 'n-1002',
+    patientId: 'p2',
+    caretakerId: 'c2',
+    templateId: 'omvardnad',
+    createdAt: '2026-08-23T18:10:00+02:00',
+    signedAt: null,
+    status: 'review',
+    source:
+      'Kvällsbesök. Karl-Erik kände sig lite skakig innan maten. Mätte blodsockret, 4,2. Gav honom smörgås och juice, mätte om efter tjugo minuter, då 6,8. Insulin gavs enligt ordination efter maten. Han var pigg när jag gick.',
+    sections: [
+      { sokord: 'Kontaktorsak', text: 'Planerat kvällsbesök med insulingivning.', confidence: 0.94 },
+      { sokord: 'Anamnes', text: 'Uppgav skakighet före måltid.', confidence: 0.9 },
+      { sokord: 'Status', text: 'P-glukos 4,2 mmol/L före åtgärd, 6,8 mmol/L efter 20 minuter.', confidence: 0.83 },
+      { sokord: 'Bedömning', text: 'Lindrig hypoglykemi, häv efter kolhydratintag.', confidence: 0.68 },
+      { sokord: 'Åtgärd', text: 'Gav smörgås och juice. Insulin enligt ordination efter måltid. Förnyad blodsockerkontroll.', confidence: 0.91 },
+      { sokord: 'Planering', text: 'Observera blodsocker före måltid kommande dagar. Informera ansvarig sjuksköterska.', confidence: 0.79 },
+    ],
+    codes: [
+      { system: 'KVÅ', code: 'AV060', label: 'Blodsockerkontroll', confidence: 0.94, accepted: true },
+      { system: 'KVÅ', code: 'DT016', label: 'Läkemedelsadministrering', confidence: 0.9, accepted: true },
+      { system: 'ICD-10-SE', code: 'E16.2', label: 'Hypoglykemi, ospecificerad', confidence: 0.62, accepted: false },
+    ],
+    audit: [
+      { at: '2026-08-23T18:10:00+02:00', actor: 'Johan Persson', action: 'Utkast skapat från diktering' },
+      { at: '2026-08-23T18:14:00+02:00', actor: 'Johan Persson', action: 'Skickad för granskning' },
+    ],
+  },
+  {
+    /* Psykiatrisk omvårdnadsanteckning – the shape the ward writes by hand today. */
+    id: 'n-1003',
+    patientId: 'p4',
+    caretakerId: 'c4',
+    templateId: 'psyk-omvardnad',
+    createdAt: '2026-08-24T15:59:00+02:00',
+    signedAt: null,
+    status: 'draft',
+    source:
+      'Eftermiddagspass på avdelningen. Patienten känner sig dåsig efter medicineringen klockan 15, uppger att han är sömnig och yr och har svårt att hålla sig vaken. Känner igen tillståndet sedan i helgen. Uppmanas att försöka hålla sig vaken, går en promenad med sin fru på sjukhusområdet och dricker kolsyrat vatten. Han är piggare senare på kvällen. Patienten är tillbaka med sin fru från permission till Migrationsverket, mötet hade gått bra. Han önskar avstå från lugnande tablett imorgon bitti eftersom han har en intervju klockan 11.',
+    sections: [
+      { sokord: 'Kontaktorsak', text: 'Planerad omvårdnadskontakt under eftermiddagspass på avdelningen.', confidence: 0.88 },
+      { sokord: 'Psykiskt status', text: 'Vaken men dåsig och trött efter medicinering kl. 15.00. Uppger yrsel och svårighet att hålla sig vaken. Känner igen tillståndet sedan helgen. Formellt klar och kontaktbar. Nekar suicidtankar vid dagens bedömning.', confidence: 0.86 },
+      { sokord: 'Somatiskt status', text: 'Illamående, dåsighet och yrsel. Piggare senare på kvällen efter utevistelse och vätskeintag.', confidence: 0.79 },
+      {
+        sokord: 'Omvårdnadsstatus',
+        text: '',
+        confidence: 0.75,
+        subsections: [
+          { name: 'Sömn', text: '', confidence: 0 },
+          { name: 'Nutrition', text: 'Drack kolsyrat vatten under eftermiddagen.', confidence: 0.75 },
+          { name: 'Elimination', text: '', confidence: 0 },
+          { name: 'Aktivitet', text: '', confidence: 0 },
+          { name: 'Hygien', text: '', confidence: 0 },
+        ],
+      },
+      {
+        sokord: 'Utförda åtgärder',
+        text: '',
+        confidence: 0.84,
+        subsections: [
+          { name: 'Stöd', text: 'Uppmanad att försöka hålla sig vaken. Personal fanns till hands under eftermiddagen.', confidence: 0.82 },
+          { name: 'Samtal', text: 'Samtal om upplevd dåsighet och om morgondagens anställningsintervju.', confidence: 0.85 },
+          { name: 'Träning', text: 'Promenad på sjukhusområdet tillsammans med hustrun. Drack kolsyrat vatten.', confidence: 0.8 },
+          { name: 'Permission', text: 'Åter till avdelningen med hustrun efter permission till Migrationsverket. Mötet beskrivs ha gått bra.', confidence: 0.91 },
+          { name: 'Läkemedel', text: 'Kvällsmedicinering given enligt stående ordination kl. 15.00.', confidence: 0.83 },
+        ],
+      },
+      { sokord: 'Bedömning', text: 'Sedering sannolikt läkemedelsutlöst, förbättrad under kvällen. Ingen akut suicidrisk bedöms föreligga.', confidence: 0.72 },
+      { sokord: 'Planering', text: 'Patienten önskar avstå lugnande tablett kl. 07 inför intervju kl. 11 och få den efteråt. Tas upp med läkare på ronden. Fortsatt sömnregistrering.', confidence: 0.87 },
+    ],
+    codes: [
+      { system: 'KVÅ', code: 'QX003', label: 'Permission från vårdavdelning', confidence: 0.9, accepted: true },
+      { system: 'KVÅ', code: 'AU118', label: 'Stödjande samtal', confidence: 0.87, accepted: true },
+      { system: 'KVÅ', code: 'DT016', label: 'Läkemedelsadministrering', confidence: 0.85, accepted: true },
+      { system: 'KVÅ', code: 'DU029', label: 'Strukturerad suicidriskbedömning', confidence: 0.76, accepted: false },
+    ],
+    audit: [
+      { at: '2026-08-24T15:59:00+02:00', actor: 'Enxhi Sharra', action: 'Utkast skapat från inspelat samtal' },
+      { at: '2026-08-24T16:04:00+02:00', actor: 'Enxhi Sharra', action: 'Redigerade sökord: Bedömning' },
+    ],
+  },
+  {
+    /* Nattanteckning – bara omvårdnadsstatus är relevant. */
+    id: 'n-1005',
+    patientId: 'p4',
+    caretakerId: 'c8',
+    templateId: 'psyk-omvardnad',
+    createdAt: '2026-08-25T06:21:00+02:00',
+    signedAt: null,
+    status: 'draft',
+    source:
+      'Nattpass. Patienten sover från strax före midnatt. Vaknade kort klockan fem med ont i magen, somnade om efter en stund.',
+    sections: [
+      { sokord: 'Kontaktorsak', text: 'Nattillsyn enligt avdelningens rutin.', confidence: 0.9 },
+      { sokord: 'Psykiskt status', text: '', confidence: 0 },
+      { sokord: 'Somatiskt status', text: '', confidence: 0 },
+      {
+        sokord: 'Omvårdnadsstatus',
+        text: '',
+        confidence: 0.88,
+        subsections: [
+          { name: 'Sömn', text: 'Sover från strax före midnatt. Vaknade kort kl. 05 med ont i magen och somnade om efter en stund.', confidence: 0.88 },
+          { name: 'Nutrition', text: '', confidence: 0 },
+          { name: 'Elimination', text: '', confidence: 0 },
+          { name: 'Aktivitet', text: '', confidence: 0 },
+          { name: 'Hygien', text: '', confidence: 0 },
+        ],
+      },
+      {
+        sokord: 'Utförda åtgärder',
+        text: '',
+        confidence: 0.8,
+        subsections: [
+          { name: 'Stöd', text: 'Tillsyn enligt schema. Personal fanns till hands vid uppvaknandet.', confidence: 0.8 },
+          { name: 'Samtal', text: '', confidence: 0 },
+          { name: 'Träning', text: '', confidence: 0 },
+          { name: 'Permission', text: '', confidence: 0 },
+          { name: 'Läkemedel', text: '', confidence: 0 },
+        ],
+      },
+      { sokord: 'Bedömning', text: '', confidence: 0 },
+      { sokord: 'Planering', text: 'Följ upp magbesvär vid morgonronden.', confidence: 0.84 },
+    ],
+    codes: [
+      { system: 'KVÅ', code: 'AU056', label: 'Psykiatrisk omvårdnad, kontinuerlig tillsyn', confidence: 0.74, accepted: false },
+    ],
+    audit: [
+      { at: '2026-08-25T06:21:00+02:00', actor: 'Anthon Bergius', action: 'Utkast skapat från diktering' },
+    ],
+  },
+  {
+    /* Kvällsanteckning – stödsamtal, suicidalitet berörd. */
+    id: 'n-1006',
+    patientId: 'p4',
+    caretakerId: 'c5',
+    templateId: 'psyk-omvardnad',
+    createdAt: '2026-08-24T19:59:00+02:00',
+    signedAt: null,
+    status: 'draft',
+    source:
+      'Ett samtal om dagen. Patienten beskriver dagen som en bra dag. Berättar att det gått bra på Migrationsverket där det var en slumpmässig kontroll. Det hade oroat patienten och hans fru. Går framåt i jobbsökandet. Anställningsintervju imorgon och fick besked idag om att han gått vidare i processen hos ett annat företag. Patienten berättar om sex månaders jobbsökande utan resultat och känslan av att alla var emot honom, vilket ledde till en önskan att ta sitt liv. Patienten blir tårig under den delen av samtalet. Nekar suicidtankar i nuläget. Uttrycker motivation att bli bättre och kämpa för att hitta ett jobb. Samtidigt oro för att hamna i de mörka tankarna igen i framtiden.',
+    sections: [
+      { sokord: 'Kontaktorsak', text: 'Planerat stödsamtal under kvällspasset.', confidence: 0.92 },
+      { sokord: 'Psykiskt status', text: 'Beskriver dagen som en bra dag. Blir tårig när samtalet rör tidigare suicidtankar. Nekar suicidtankar i nuläget. Uttrycker motivation att bli bättre. Samtidig oro för att hamna i de mörka tankarna igen.', confidence: 0.85 },
+      { sokord: 'Somatiskt status', text: '', confidence: 0 },
+      {
+        sokord: 'Omvårdnadsstatus',
+        text: '',
+        confidence: 0,
+        subsections: [
+          { name: 'Sömn', text: '', confidence: 0 },
+          { name: 'Nutrition', text: '', confidence: 0 },
+          { name: 'Elimination', text: '', confidence: 0 },
+          { name: 'Aktivitet', text: '', confidence: 0 },
+          { name: 'Hygien', text: '', confidence: 0 },
+        ],
+      },
+      {
+        sokord: 'Utförda åtgärder',
+        text: '',
+        confidence: 0.86,
+        subsections: [
+          { name: 'Stöd', text: 'Ett samtal om dagen enligt vårdplan. Patienten berättar att det gått bra på Migrationsverket där det var en slumpmässig kontroll, vilket hade oroat honom och hans fru. Går framåt i jobbsökandet, har anställningsintervju imorgon och fick idag besked om att han gått vidare i processen hos ett annat företag.', confidence: 0.86 },
+          { name: 'Samtal', text: 'Samtal om sex månaders jobbsökande utan resultat och känslan av att alla var emot honom, vilket ledde till en önskan att ta sitt liv.', confidence: 0.88 },
+          { name: 'Träning', text: '', confidence: 0 },
+          { name: 'Permission', text: '', confidence: 0 },
+          { name: 'Läkemedel', text: '', confidence: 0 },
+        ],
+      },
+      { sokord: 'Bedömning', text: 'Ingen akut suicidrisk bedöms föreligga vid dagens samtal. Kvarstående sårbarhet vid motgångar i jobbsökandet.', confidence: 0.78 },
+      { sokord: 'Planering', text: 'Fortsatt ett stödsamtal per dag. Följ upp efter morgondagens intervju.', confidence: 0.86 },
+    ],
+    codes: [
+      { system: 'KVÅ', code: 'AU118', label: 'Stödjande samtal', confidence: 0.89, accepted: true },
+      { system: 'KVÅ', code: 'DU029', label: 'Strukturerad suicidriskbedömning', confidence: 0.84, accepted: true },
+      { system: 'ICD-10-SE', code: 'F32.9', label: 'Depressiv episod, ospecificerad', confidence: 0.66, accepted: false },
+    ],
+    audit: [
+      { at: '2026-08-24T19:59:00+02:00', actor: 'Andreas Luiga', action: 'Utkast skapat från inspelat samtal (14 repliker)' },
+    ],
+  },
+  {
+    /* Läkaranteckning – mottagningsbesök på vårdcentral. */
+    id: 'n-1004',
+    patientId: 'p5',
+    caretakerId: 'c6',
+    templateId: 'lakaranteckning',
+    createdAt: '2026-08-24T10:20:00+02:00',
+    signedAt: '2026-08-24T10:34:00+02:00',
+    status: 'signed',
+    source:
+      'Planerat återbesök för årskontroll. Patienten berättar att hon är trött på eftermiddagarna och har haft huvudvärk ett par gånger i veckan sedan en månad. Tar metformin 500 mg två gånger dagligen. Blodtryck 148/92 mmHg, puls 76. Hjärta med regelbunden rytm, inga biljud. Lungor med vesikulära andningsljud. Buken mjuk och oöm. Bedömer otillräckligt behandlad hypertoni vid känd typ 2-diabetes. Sätter in enalapril 5 mg dagligen. Beställer HbA1c och kreatinin. Planerar återbesök om tre månader.',
+    sections: [
+      { sokord: 'Kontaktorsak', text: 'Planerat återbesök för årskontroll av typ 2-diabetes och blodtryck.', confidence: 0.94 },
+      { sokord: 'Anamnes', text: 'Berättar om trötthet på eftermiddagarna och huvudvärk ett par gånger i veckan sedan en månad. Medicinerar med metformin 500 mg x 2. Nekar bröstsmärta och andfåddhet.', confidence: 0.9 },
+      {
+        sokord: 'Status',
+        text: '',
+        confidence: 0.88,
+        subsections: [
+          { name: 'Allmäntillstånd', text: 'Gott och opåverkat. Afebril.', confidence: 0.86 },
+          { name: 'Hjärta och kärl', text: 'Regelbunden rytm, inga biljud. Blodtryck 148/92 mmHg, puls 76 slag/min.', confidence: 0.93 },
+          { name: 'Lungor', text: 'Vesikulära andningsljud bilateralt, inga rassel eller ronki.', confidence: 0.9 },
+          { name: 'Buk', text: 'Mjuk och oöm, inga resistenser.', confidence: 0.87 },
+          { name: 'Psykiskt', text: '', confidence: 0 },
+          { name: 'Neurologiskt', text: '', confidence: 0 },
+        ],
+      },
+      { sokord: 'Bedömning', text: 'Otillräckligt behandlad hypertoni vid känd diabetes mellitus typ 2. Inga tecken till organskada vid dagens undersökning.', confidence: 0.85 },
+      { sokord: 'Diagnos', text: 'I10.9 Essentiell hypertoni. E11.9 Diabetes mellitus typ 2.', confidence: 0.92 },
+      { sokord: 'Ordination', text: 'Sätter in enalapril 5 mg x 1. Fortsatt metformin 500 mg x 2. Beställer HbA1c och kreatinin.', confidence: 0.91 },
+      { sokord: 'Plan', text: 'Återbesök om tre månader med nytt blodtryck. Åter tidigare vid biverkan av enalapril.', confidence: 0.89 },
+    ],
+    codes: [
+      { system: 'ICD-10-SE', code: 'I10.9', label: 'Essentiell hypertoni', confidence: 0.88, accepted: true },
+      { system: 'ICD-10-SE', code: 'E11.9', label: 'Diabetes mellitus typ 2', confidence: 0.86, accepted: true },
+      { system: 'ATC', code: 'C09AA02', label: 'Enalapril', confidence: 0.85, accepted: true },
+      { system: 'ATC', code: 'A10BA02', label: 'Metformin', confidence: 0.85, accepted: true },
+      { system: 'KVÅ', code: 'AV051', label: 'Blodtrycksmätning', confidence: 0.92, accepted: true },
+      { system: 'KVÅ', code: 'AV028', label: 'Provtagning', confidence: 0.82, accepted: true },
+      { system: 'KVÅ', code: 'XS007', label: 'Utfärdande av recept', confidence: 0.86, accepted: true },
+    ],
+    audit: [
+      { at: '2026-08-24T10:20:00+02:00', actor: 'Dr. Elin Wahlström', action: 'Utkast skapat från inspelat samtal' },
+      { at: '2026-08-24T10:29:00+02:00', actor: 'Dr. Elin Wahlström', action: 'Redigerade sökord: Diagnos' },
+      { at: '2026-08-24T10:34:00+02:00', actor: 'Dr. Elin Wahlström', action: 'Signerade anteckningen' },
+    ],
+  },
+];
