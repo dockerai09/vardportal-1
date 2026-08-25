@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{let f='';try{f=JSON.parse(d).tool_input.file_path||''}catch(e){}if(/\\.(ts|tsx)$/.test(f)){const r=require('child_process').spawnSync('npx',['oxlint',f],{stdio:'inherit',shell:true});process.exit(r.status?2:0)}})\"",
+            "timeout": 60,
+            "statusMessage": "oxlint gate on edited file"
+          }
+        ]
+      }
+    ]
+  }
+}
