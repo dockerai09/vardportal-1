@@ -5,6 +5,8 @@ import { defaultTemplateFor, templateById, templatesFor } from '../../data/templ
 import { canSign, guessSpeaker, structureConversation, transcriptToSource } from '../../services/journalEngine';
 import { useAuth } from '../../services/auth';
 import { useNotes } from '../../services/noteStore';
+import { useHealth } from '../../services/healthStore';
+import { adviseConversation } from './assistant';
 import { Crumbs } from '../../components/Bits';
 import {
   CodePanel,
@@ -66,7 +68,8 @@ function elapsed(from: number, to: number) {
 
 export default function LiveEncounter() {
   const { user } = useAuth();
-  const { createNote } = useNotes();
+  const { createNote, notes } = useNotes();
+  const { labPanels, medications } = useHealth();
   const navigate = useNavigate();
 
   const available = useMemo(() => (user ? templatesFor(user.profession) : []), [user]);
@@ -148,6 +151,23 @@ export default function LiveEncounter() {
     const t = setTimeout(() => setDraft(structureConversation(utterances, templateId)), RESTRUCTURE_MS);
     return () => clearTimeout(t);
   }, [utterances, templateId]);
+
+  /* The expert support reads the same conversation against the rest of the
+   * journal — alerts, prescriptions, previous notes, lab values — and keys off
+   * the debounced draft so it updates in the same beat as the note. */
+  const insights = useMemo(() => {
+    const p = patients.find((x) => x.id === patientId);
+    if (!p) return [];
+    return adviseConversation({
+      patient: p,
+      utterances,
+      draftSections: draft.sections,
+      draftCodes: draft.codes,
+      previousNotes: notes,
+      medications,
+      labPanels,
+    });
+  }, [patientId, utterances, draft, notes, medications, labPanels]);
 
   if (!user) return <Navigate to="/logga-in" replace />;
 
@@ -394,6 +414,26 @@ export default function LiveEncounter() {
                 </div>
                 <p className="hint" style={{ marginTop: 0 }}>{template.title}</p>
                 <SectionEditor sections={draft.sections} template={template} readOnly />
+              </div>
+
+              <div className="card">
+                <div className="card__kicker">Expertstöd</div>
+                {insights.length === 0 ? (
+                  <p className="hint" style={{ margin: 0 }}>
+                    Journalen läses medan ni samtalar – varningar, läkemedel, tidigare
+                    anteckningar och provsvar dyker upp här när samtalet berör dem.
+                  </p>
+                ) : (
+                  <ul className="assist">
+                    {insights.map((i) => (
+                      <li key={`${i.kind}-${i.title}`} className={`assist--${i.kind}`}>
+                        <strong>{i.title}</strong>
+                        <p>{i.detail}</p>
+                        {i.source && <span className="assist__src">{i.source}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
               <PatientPanel patient={patient} />

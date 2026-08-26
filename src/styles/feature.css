@@ -195,3 +195,29 @@
   padding: 1px 8px; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
 }
 .speaker-toggle__btn.is-on.spk-auto { background: var(--c-ok); color: #fff; }
+
+/* ---------- clinical phase groups in the section editor ---------- */
+.sgroup { margin-bottom: 18px; }
+.sgroup__head {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 6px 0; border-bottom: 2px solid var(--c-line); margin-bottom: 10px;
+}
+.sgroup__toggle {
+  border: 0; background: none; padding: 0; cursor: pointer; font: inherit;
+  font-weight: 700; font-size: 1rem; color: var(--c-ink);
+}
+.sgroup__count { font-size: .8rem; color: var(--c-muted); }
+.sgroup__count.is-done { color: var(--c-ok); }
+.sgroup__count.is-warn { color: var(--c-warn); font-weight: 600; }
+
+.sgroup-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.sgroup-nav__chip {
+  border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-bg);
+  padding: 3px 12px; font: inherit; font-size: .82rem; cursor: pointer; color: var(--c-ink-2);
+}
+.sgroup-nav__chip span { color: var(--c-muted); }
+.sgroup-nav__chip:hover { border-color: var(--c-accent-light); }
+.sgroup-nav__chip.is-done { background: var(--c-ok-tint); border-color: var(--c-ok); color: var(--c-ok); }
+.sgroup-nav__chip.is-done span { color: var(--c-ok); }
+.sgroup-nav__chip.is-warn { background: var(--c-warn-tint); border-color: var(--c-warn); color: var(--c-warn); }
+.sgroup-nav__chip.is-warn span { color: var(--c-warn); }

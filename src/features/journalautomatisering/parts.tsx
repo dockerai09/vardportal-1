@@ -13,6 +13,7 @@ import type { QualityWarning } from '../../services/journalEngine';
 import { Confidence, formatDateTime } from '../../components/Bits';
 import { JournalBody } from '../../components/JournalBody';
 import { phrasesFor } from '../../data/phrases';
+import { groupedSokord } from '../../data/templates';
 import type { TemplateId } from '../../types';
 import { useDictation } from './useDictation';
 
@@ -332,6 +333,8 @@ export function SectionEditor({
   readOnly?: boolean;
 }) {
   const [organising, setOrganising] = useState(false);
+  /** Phase groups the user has folded away to focus on the rest. */
+  const [collapsed, setCollapsed] = useState<string[]>([]);
   const helpFor = (name: string) => template?.sokord.find((s) => s.name === name)?.help;
   const requiredFor = (name: string) => template?.sokord.find((s) => s.name === name)?.required ?? false;
 
@@ -413,10 +416,188 @@ export function SectionEditor({
 
   const rows = (text: string) => Math.max(2, Math.ceil(text.length / 90));
 
+  /* ---- clinical phase groups: progress, jump nav and one-tap standard ---- */
+
+  const fullOf = (s: JournalSection) =>
+    [s.text, ...(s.subsections ?? []).map((x) => x.text)].join(' ').trim();
+  const bySokord = new Map(sections.map((s, i) => [s.sokord, i] as const));
+
+  const groups = template
+    ? groupedSokord(template).map((g) => ({ name: g.name, names: g.sokord.map((s) => s.name) }))
+    : [{ name: '', names: sections.map((s) => s.sokord) }];
+
+  const slug = (text: string) => text.toLowerCase().replace(/[^a-zåäö0-9]+/gi, '-');
+  const fieldId = (heading: string) => `sokord-falt-${slug(heading)}`;
+  const groupId = (name: string) => `sokord-grupp-${slug(name)}`;
+
+  function statsFor(names: string[]) {
+    const list = names
+      .map((n) => bySokord.get(n))
+      .filter((i): i is number => i !== undefined)
+      .map((i) => sections[i]);
+    const filled = list.filter((s) => fullOf(s)).length;
+    const missingRequired = list.some((s) => requiredFor(s.sokord) && !fullOf(s));
+    return { filled, total: list.length, missingRequired };
+  }
+
+  /** Empty headings that have a snabbfras, so "fyll med standard" knows if it
+   *  has anything to do. Children count individually. */
+  function standardTargets(names: string[]): string[] {
+    if (!template) return [];
+    const out: string[] = [];
+    for (const name of names) {
+      const i = bySokord.get(name);
+      if (i === undefined) continue;
+      const s = sections[i];
+      if (s.subsections) {
+        for (const sub of s.subsections) {
+          if (!sub.text.trim() && phrasesFor(template.id, sub.name).length > 0) out.push(sub.name);
+        }
+      } else if (!s.text.trim() && phrasesFor(template.id, name).length > 0) {
+        out.push(name);
+      }
+    }
+    return out;
+  }
+
+  /** One tap fills every empty field in the group with its first snabbfras —
+   *  document the normal state at once, then edit only the deviations. */
+  function fillStandard(names: string[]) {
+    if (!onChange || !template) return;
+    let next = sections;
+    for (const heading of standardTargets(names)) {
+      const phrase = phrasesFor(template.id, heading)[0];
+      if (phrase) next = appendTo(next, heading, phrase.text);
+    }
+    if (next !== sections) onChange(next);
+  }
+
+  function firstEmptyHeading(): string | null {
+    const candidates: Array<{ heading: string; required: boolean }> = [];
+    for (const s of sections) {
+      const required = requiredFor(s.sokord);
+      if (s.subsections) {
+        for (const sub of s.subsections) {
+          if (!sub.text.trim()) candidates.push({ heading: sub.name, required });
+        }
+      } else if (!s.text.trim()) {
+        candidates.push({ heading: s.sokord, required });
+      }
+    }
+    return (candidates.find((c) => c.required) ?? candidates[0])?.heading ?? null;
+  }
+
+  function focusFirstEmpty() {
+    const heading = firstEmptyHeading();
+    if (!heading) return;
+    setCollapsed([]);
+    // The field may be inside a collapsed group; focus after it re-renders.
+    setTimeout(() => {
+      const el = document.getElementById(fieldId(heading));
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      (el as HTMLTextAreaElement | null)?.focus({ preventScroll: true });
+    }, 0);
+  }
+
+  function renderSection(s: JournalSection, i: number) {
+    const own = fullOf(s);
+    const empty = !own;
+    const low = !empty && s.confidence < 0.6;
+    const help = helpFor(s.sokord);
+    return (
+      <div key={s.sokord} className={`sokord-card ${low ? 'is-low' : ''} ${empty ? 'is-empty' : ''}`}>
+        <div className="sokord-card__head">
+          <h3>
+            {s.sokord}
+            {requiredFor(s.sokord) && <span className="req" title="Obligatoriskt sökord"> *</span>}
+          </h3>
+          <span className="spacer" />
+          <ConfidenceTag section={{ text: own, confidence: s.confidence }} />
+        </div>
+        <div className="sokord-card__body">
+          {help && !readOnly && <p className="hint" style={{ marginTop: 0 }}>{help}</p>}
+
+          {readOnly ? (
+            s.text.trim() ? <p style={{ margin: 0 }}>{s.text}</p> : null
+          ) : organising ? (
+            <MoveRows
+              text={s.text}
+              targets={targets.filter((t) => t !== s.sokord)}
+              onMove={(sentence, to) => move(s.sokord, sentence, to)}
+            />
+          ) : (
+            <>
+              <textarea
+                id={fieldId(s.sokord)}
+                aria-label={s.sokord}
+                rows={rows(s.text)}
+                value={s.text}
+                onChange={(e) => updateParent(i, e.target.value)}
+                placeholder={s.subsections ? `Allmänt under ${s.sokord}` : `Text under ${s.sokord}`}
+              />
+              {template && (
+                <Phrases
+                  templateId={template.id}
+                  heading={s.sokord}
+                  onPick={(text) => addPhrase(s.sokord, text)}
+                />
+              )}
+            </>
+          )}
+
+          {readOnly && empty && <p style={{ margin: 0, color: 'var(--c-muted)' }}>Ingen text.</p>}
+
+          {s.subsections?.map((sub, j) => {
+            if (readOnly && !sub.text.trim()) return null;
+            if (organising && !sub.text.trim()) return null;
+            return (
+              <div key={sub.name} className="subsokord">
+                <div className="subsokord__head">
+                  <h4>{sub.name}</h4>
+                  <span className="spacer" />
+                  <ConfidenceTag section={sub} />
+                </div>
+                {readOnly ? (
+                  <p style={{ margin: 0 }}>{sub.text}</p>
+                ) : organising ? (
+                  <MoveRows
+                    text={sub.text}
+                    targets={targets.filter((t) => t !== sub.name)}
+                    onMove={(sentence, to) => move(sub.name, sentence, to)}
+                  />
+                ) : (
+                  <>
+                    <textarea
+                      id={fieldId(sub.name)}
+                      aria-label={`${s.sokord} – ${sub.name}`}
+                      rows={rows(sub.text)}
+                      value={sub.text}
+                      onChange={(e) => updateChild(i, j, e.target.value)}
+                      placeholder={`Text under ${sub.name}`}
+                    />
+                    {template && (
+                      <Phrases
+                        templateId={template.id}
+                        heading={sub.name}
+                        onPick={(text) => addPhrase(sub.name, text)}
+                      />
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const hasEmpty = firstEmptyHeading() !== null;
+
   return (
     <div>
       {!readOnly && onChange && (
-        <div className="row" style={{ marginBottom: 12 }}>
+        <div className="row" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
           <button
             type="button"
             className={`btn btn--sm ${organising ? 'btn--primary' : 'btn--quiet'}`}
@@ -425,6 +606,11 @@ export function SectionEditor({
           >
             {organising ? 'Klar med omflyttning' : 'Flytta text mellan sökord'}
           </button>
+          {hasEmpty && (
+            <button type="button" className="btn btn--sm btn--quiet" onClick={focusFirstEmpty}>
+              Hoppa till nästa tomma
+            </button>
+          )}
           <span className="hint" style={{ margin: 0 }}>
             {organising
               ? 'Välj ett nytt sökord för en mening som hamnat fel.'
@@ -432,94 +618,65 @@ export function SectionEditor({
           </span>
         </div>
       )}
-      {sections.map((s, i) => {
-        const own = [s.text, ...(s.subsections ?? []).map((x) => x.text)].join(' ').trim();
-        const empty = !own;
-        const low = !empty && s.confidence < 0.6;
-        const help = helpFor(s.sokord);
+
+      {groups.length > 1 && (
+        <nav className="sgroup-nav" aria-label="Anteckningens delar">
+          {groups.map((g) => {
+            const { filled, total, missingRequired } = statsFor(g.names);
+            return (
+              <button
+                key={g.name}
+                type="button"
+                className={`sgroup-nav__chip ${missingRequired ? 'is-warn' : filled === total ? 'is-done' : ''}`}
+                onClick={() => {
+                  setCollapsed((prev) => prev.filter((x) => x !== g.name));
+                  document.getElementById(groupId(g.name))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                }}
+              >
+                {g.name} <span>{filled}/{total}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {groups.map((g) => {
+        const idxs = g.names
+          .map((n) => bySokord.get(n))
+          .filter((i): i is number => i !== undefined);
+        if (idxs.length === 0) return null;
+        if (!g.name) return idxs.map((i) => renderSection(sections[i], i));
+
+        const { filled, total, missingRequired } = statsFor(g.names);
+        const isCollapsed = collapsed.includes(g.name) && !organising;
+        const fillable = !readOnly && onChange && standardTargets(g.names).length > 0;
         return (
-          <div key={s.sokord} className={`sokord-card ${low ? 'is-low' : ''} ${empty ? 'is-empty' : ''}`}>
-            <div className="sokord-card__head">
-              <h3>
-                {s.sokord}
-                {requiredFor(s.sokord) && <span className="req" title="Obligatoriskt sökord"> *</span>}
-              </h3>
+          <section key={g.name} id={groupId(g.name)} className="sgroup">
+            <div className="sgroup__head">
+              <button
+                type="button"
+                className="sgroup__toggle"
+                onClick={() =>
+                  setCollapsed((prev) =>
+                    prev.includes(g.name) ? prev.filter((x) => x !== g.name) : [...prev, g.name],
+                  )
+                }
+                aria-expanded={!isCollapsed}
+              >
+                <span aria-hidden="true">{isCollapsed ? '▸' : '▾'}</span> {g.name}
+              </button>
+              <span className={`sgroup__count ${missingRequired ? 'is-warn' : filled === total ? 'is-done' : ''}`}>
+                {filled}/{total} ifyllda{missingRequired ? ' · obligatoriskt saknas' : ''}
+              </span>
               <span className="spacer" />
-              <ConfidenceTag section={{ text: own, confidence: s.confidence }} />
-            </div>
-            <div className="sokord-card__body">
-              {help && !readOnly && <p className="hint" style={{ marginTop: 0 }}>{help}</p>}
-
-              {readOnly ? (
-                s.text.trim() ? <p style={{ margin: 0 }}>{s.text}</p> : null
-              ) : organising ? (
-                <MoveRows
-                  text={s.text}
-                  targets={targets.filter((t) => t !== s.sokord)}
-                  onMove={(sentence, to) => move(s.sokord, sentence, to)}
-                />
-              ) : (
-                <>
-                  <textarea
-                    aria-label={s.sokord}
-                    rows={rows(s.text)}
-                    value={s.text}
-                    onChange={(e) => updateParent(i, e.target.value)}
-                    placeholder={s.subsections ? `Allmänt under ${s.sokord}` : `Text under ${s.sokord}`}
-                  />
-                  {template && (
-                    <Phrases
-                      templateId={template.id}
-                      heading={s.sokord}
-                      onPick={(text) => addPhrase(s.sokord, text)}
-                    />
-                  )}
-                </>
+              {fillable && !organising && (
+                <button type="button" className="btn btn--quiet btn--sm" onClick={() => fillStandard(g.names)}>
+                  Fyll tomma med standardfraser
+                </button>
               )}
-
-              {readOnly && empty && <p style={{ margin: 0, color: 'var(--c-muted)' }}>Ingen text.</p>}
-
-              {s.subsections?.map((sub, j) => {
-                if (readOnly && !sub.text.trim()) return null;
-                if (organising && !sub.text.trim()) return null;
-                return (
-                  <div key={sub.name} className="subsokord">
-                    <div className="subsokord__head">
-                      <h4>{sub.name}</h4>
-                      <span className="spacer" />
-                      <ConfidenceTag section={sub} />
-                    </div>
-                    {readOnly ? (
-                      <p style={{ margin: 0 }}>{sub.text}</p>
-                    ) : organising ? (
-                      <MoveRows
-                        text={sub.text}
-                        targets={targets.filter((t) => t !== sub.name)}
-                        onMove={(sentence, to) => move(sub.name, sentence, to)}
-                      />
-                    ) : (
-                      <>
-                        <textarea
-                          aria-label={`${s.sokord} – ${sub.name}`}
-                          rows={rows(sub.text)}
-                          value={sub.text}
-                          onChange={(e) => updateChild(i, j, e.target.value)}
-                          placeholder={`Text under ${sub.name}`}
-                        />
-                        {template && (
-                          <Phrases
-                            templateId={template.id}
-                            heading={sub.name}
-                            onPick={(text) => addPhrase(sub.name, text)}
-                          />
-                        )}
-                      </>
-                    )}
-                  </div>
-                );
-              })}
             </div>
-          </div>
+            {!isCollapsed && idxs.map((i) => renderSection(sections[i], i))}
+          </section>
         );
       })}
     </div>

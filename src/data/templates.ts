@@ -1,4 +1,4 @@
-import type { Caretaker, NoteTemplate, Profession, TemplateId } from '../types';
+import type { Caretaker, NoteTemplate, Profession, SokordSpec, TemplateId } from '../types';
 
 /* =========================================================================
  *  Note templates (mallar)
@@ -124,4 +124,45 @@ export function defaultTemplateFor(user: Pick<Caretaker, 'profession' | 'unit' |
  *  The classifier scores against exactly this list. */
 export function headings(template: NoteTemplate): string[] {
   return template.sokord.flatMap((s) => [s.name, ...(s.children ?? [])]);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Clinical phase groups
+ *
+ *  A note is written in phases — why the contact happened, what was told
+ *  and found, what was done, what comes next. Grouping the sökord by phase
+ *  lets the editor show four labelled steps with progress instead of one
+ *  long scroll of fields, without changing what the templates print.
+ * ------------------------------------------------------------------ */
+
+export interface SokordGroup {
+  name: string;
+  sokord: SokordSpec[];
+}
+
+const GROUP_ORDER = ['Kontakt', 'Berättelse och fynd', 'Insatser', 'Bedömning och plan'];
+
+const GROUP_OF: Record<string, string> = {
+  Kontaktorsak: 'Kontakt',
+  Anamnes: 'Berättelse och fynd',
+  Status: 'Berättelse och fynd',
+  'Psykiskt status': 'Berättelse och fynd',
+  'Somatiskt status': 'Berättelse och fynd',
+  Omvårdnadsstatus: 'Berättelse och fynd',
+  Åtgärd: 'Insatser',
+  'Utförda åtgärder': 'Insatser',
+  Ordination: 'Insatser',
+  Bedömning: 'Bedömning och plan',
+  Diagnos: 'Bedömning och plan',
+  Planering: 'Bedömning och plan',
+  Plan: 'Bedömning och plan',
+};
+
+/** A template's sökord bucketed into phases, in phase order, keeping the
+ *  template's own order within each group. */
+export function groupedSokord(template: NoteTemplate): SokordGroup[] {
+  return GROUP_ORDER.map((name) => ({
+    name,
+    sokord: template.sokord.filter((s) => (GROUP_OF[s.name] ?? 'Bedömning och plan') === name),
+  })).filter((g) => g.sokord.length > 0);
 }
