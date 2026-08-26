@@ -179,3 +179,93 @@ export interface AuditEntry {
   actor: string;
   action: string;
 }
+
+/* ------------------------------------------------------------------ *
+ *  Hälsotjänster – the e-services benchmarked against other national
+ *  portals: repeat prescriptions after the NHS App, patient-visible
+ *  lab results after sundhed.dk, secure messaging after MyChart.
+ * ------------------------------------------------------------------ */
+
+/** `renewal-requested` mirrors the NHS App, where an ordered repeat
+ *  prescription stays visible as pending until the GP approves it. */
+export type PrescriptionStatus = 'active' | 'renewal-requested' | 'expired';
+
+export interface Medication {
+  id: string;
+  patientId: string;
+  name: string;           // e.g. "Metoprolol Sandoz"
+  strength: string;       // "50 mg"
+  form: string;           // "tablett"
+  dosage: string;         // free text, as printed on the label
+  prescriber: string;
+  atc: string;
+  /** Uttag kvar på receptet. 0 is what makes "förnya" urgent. */
+  refillsLeft: number;
+  expires: string;        // ISO date
+  status: PrescriptionStatus;
+}
+
+export type AppointmentKind = 'besok' | 'video' | 'telefon';
+export type AppointmentStatus = 'booked' | 'completed' | 'cancelled';
+
+export interface Appointment {
+  id: string;
+  patientId: string;
+  /** Denormalised name so the list needs no join against facilities. */
+  facilityName: string;
+  caregiver: string;
+  reason: string;
+  start: string;          // ISO
+  durationMin: number;
+  kind: AppointmentKind;
+  status: AppointmentStatus;
+}
+
+export interface LabValue {
+  analyte: string;        // "Hb"
+  value: number;
+  unit: string;
+  /** Reference interval, shown to the patient the way sundhed.dk does. */
+  refLo: number;
+  refHi: number;
+}
+
+export interface LabPanel {
+  id: string;
+  patientId: string;
+  name: string;           // "Blodstatus", "Elstatus + krea"
+  takenAt: string;        // ISO
+  orderedBy: string;
+  /** `awaiting` renders as "svar väntas" – results release to the patient
+   *  at the same time as to the clinician, the Danish model. */
+  status: 'awaiting' | 'ready';
+  comment?: string;
+  values: LabValue[];
+}
+
+export interface HealthMessage {
+  id: string;
+  at: string;             // ISO
+  from: 'patient' | 'care';
+  author: string;
+  text: string;
+}
+
+export interface MessageThread {
+  id: string;
+  patientId: string;
+  subject: string;
+  unit: string;           // the mottagning on the other end
+  readByPatient: boolean;
+  messages: HealthMessage[];
+}
+
+export interface Vaccination {
+  id: string;
+  patientId: string;
+  vaccine: string;        // product, e.g. "Comirnaty"
+  disease: string;        // "Covid-19"
+  dose: string;           // "Dos 4"
+  date: string;           // ISO date
+  site: string;           // administering unit
+}
