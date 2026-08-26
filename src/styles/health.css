@@ -1,0 +1,108 @@
+/* Hälsotjänster – läkemedel, bokade tider, provsvar, inkorg, intyg och
+ * symtomguiden. Follows the same BEM-ish naming as journal.css. */
+
+/* ---------- shared row card (medication list, appointment list) ---------- */
+.hrow {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: var(--c-bg);
+  margin-bottom: 10px;
+}
+.hrow__main { flex: 1; min-width: 0; }
+.hrow__main h3 { margin: 0 0 2px; font-size: 1.02rem; }
+.hrow__dose { margin: 0; color: var(--c-ink-2); }
+.hrow__meta { margin: 6px 0 0; font-size: 0.86rem; color: var(--c-muted); }
+.hrow__side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; white-space: nowrap; }
+.hrow--dim { opacity: 0.62; }
+
+.badge--good { background: var(--c-ok-tint); color: var(--c-ok); }
+.badge--warn { background: var(--c-warn-tint); color: var(--c-warn); }
+.badge--muted { background: var(--c-bg-alt); color: var(--c-muted); }
+
+/* ---------- provsvar ---------- */
+.labtable { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.labtable th,
+.labtable td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--c-line); font-size: 0.92rem; }
+.labtable th { font-weight: 600; color: var(--c-muted); font-size: 0.82rem; }
+.labtable td.is-out { color: var(--c-primary-dark); font-weight: 600; }
+
+/* Reference interval drawn as a track with a marker, so a value reads at a
+ * glance without knowing the unit – sundhed.dk renders results similarly. */
+.labrange {
+  position: relative;
+  width: 120px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--c-warn-tint) 0 15%, var(--c-ok-tint) 15% 85%, var(--c-warn-tint) 85% 100%);
+}
+.labrange__dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-accent-light);
+  border: 2px solid var(--c-bg);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px var(--c-line);
+}
+.labrange__dot--out { background: var(--c-primary-dark); }
+
+/* ---------- inkorg ---------- */
+.inbox { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 800px) { .inbox { grid-template-columns: 1fr; } }
+.inbox__list { display: flex; flex-direction: column; gap: 6px; }
+.threadbtn {
+  text-align: left;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  background: var(--c-bg);
+  padding: 10px 12px;
+  cursor: pointer;
+  font: inherit;
+}
+.threadbtn:hover { border-color: var(--c-accent-light); }
+.threadbtn.is-active { border-color: var(--c-accent); box-shadow: inset 3px 0 0 var(--c-accent); }
+.threadbtn__subject { display: block; }
+.threadbtn.is-unread .threadbtn__subject { font-weight: 700; }
+.threadbtn__meta { display: block; font-size: 0.82rem; color: var(--c-muted); margin-top: 2px; }
+.threadbtn__dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c-primary); margin-right: 6px; }
+
+.msg { max-width: 46em; padding: 10px 14px; border-radius: 10px; margin-bottom: 10px; }
+.msg--care { background: var(--c-bg-alt); border: 1px solid var(--c-line); }
+.msg--patient { background: var(--c-primary-tint); border: 1px solid #eccdd5; margin-left: 40px; }
+.msg__meta { font-size: 0.8rem; color: var(--c-muted); margin: 0 0 4px; }
+.msg p { margin: 0; }
+
+/* ---------- symtomguide ---------- */
+.triage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 700px) { .triage-grid { grid-template-columns: 1fr; } }
+.triage-q { max-width: 620px; }
+.triage-q h2 { margin-top: 0; }
+.triage-answers { display: flex; gap: 10px; margin-top: 16px; }
+.triage-result { border-radius: 10px; padding: 18px 20px; max-width: 620px; border: 1px solid; }
+.triage-result h2 { margin: 0 0 6px; }
+.triage-result--emergency { background: var(--c-primary-tint); border-color: var(--c-primary); }
+.triage-result--urgent { background: var(--c-warn-tint); border-color: var(--c-warn); }
+.triage-result--gp { background: #eef2f8; border-color: var(--c-accent-light); }
+.triage-result--selfcare { background: var(--c-ok-tint); border-color: var(--c-ok); }
+.triage-path { font-size: 0.86rem; color: var(--c-muted); margin-top: 14px; }
+
+/* ---------- intyg / vaccinationsbevis ---------- */
+.vaxcert {
+  border: 2px solid var(--c-accent);
+  border-radius: 12px;
+  padding: 20px 22px;
+  max-width: 460px;
+  background: var(--c-bg);
+}
+.vaxcert__head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--c-line); padding-bottom: 10px; margin-bottom: 12px; }
+.vaxcert__head strong { font-size: 1.05rem; }
+.vaxcert__eu { color: var(--c-accent-light); font-weight: 700; letter-spacing: 0.04em; font-size: 0.8rem; }
+.vaxcert dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 0.92rem; }
+.vaxcert dt { color: var(--c-muted); }
+.vaxcert dd { margin: 0; }
