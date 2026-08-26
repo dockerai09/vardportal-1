@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../services/auth';
 import { caretakerById, useNotes } from '../services/noteStore';
+import { useHealth } from '../services/healthStore';
+import { deriveRecords, type DerivedRecord } from '../services/journalViews';
 import { templateById } from '../data/templates';
 import { EServiceChrome, MvkCrumbs } from '../components/EServiceChrome';
 import { JournalBody, noteToText } from '../components/JournalBody';
@@ -9,8 +11,10 @@ import { JournalAside } from './Journalen';
 import type { JournalNote } from '../types';
 
 /* Journalöversikt – every record about this person, newest first, grouped by
- * year. A row expands into the note exactly as the journal prints it, which is
- * the same structure the caretaker filled in during the conversation. */
+ * year. Anteckningar expand into the note exactly as the journal prints it;
+ * the other categories (diagnoser, läkemedel, provsvar, vaccinationer …) are
+ * derived from the same content, so what the caretaker fills in during the
+ * conversation is what shows up here. */
 
 const PAGE = 20;
 
@@ -127,12 +131,73 @@ function Record({ note }: { note: JournalNote }) {
   );
 }
 
+/** A derived category record — same row anatomy as a note, but the body is
+ *  the label/value lines the category view carries. */
+function DerivedRow({ record }: { record: DerivedRecord }) {
+  const [open, setOpen] = useState(false);
+  const { day, month, year } = stamp(record.at);
+
+  return (
+    <article className={`jrec ${open ? 'is-open' : ''}`}>
+      <button
+        type="button"
+        className="jrec__head"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <span className="jrec__date">
+          <b>{day}</b>
+          <span>{month}</span>
+          <span>{year}</span>
+        </span>
+        <span className="jrec__id">
+          <span className="jrec__kicker">{record.category}</span>
+          <span className="jrec__title">{record.title}</span>
+          <span className="jrec__unit">{record.unit}</span>
+          {record.unsigned && <span className="jrec__flag">Ur osignerad anteckning</span>}
+        </span>
+        <span className="jrec__chev" aria-hidden="true">{open ? '⌃' : '⌄'}</span>
+      </button>
+
+      {open && (
+        <div className="jrec__body">
+          <div className="jrec__meta">
+            <h3>{record.title}</h3>
+            <time dateTime={record.at}>{when(record.at)}</time>
+          </div>
+          <dl className="jrec__lines">
+            {record.lines.map((l) => (
+              <div key={l.label}>
+                <dt>{l.label}</dt>
+                <dd>{l.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="jrec__foot">
+            <button type="button" onClick={() => setOpen(false)}>
+              <span aria-hidden="true">⌃</span> Stäng
+            </button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+type FeedItem =
+  | { kind: 'note'; at: string; note: JournalNote }
+  | { kind: 'derived'; at: string; record: DerivedRecord };
+
 export default function JournalOverview() {
   const { patient, user } = useAuth();
   const { notes } = useNotes();
+  const { labPanels, medications, vaccinations } = useHealth();
+  const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState<Filter>('alla');
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
+
+  const category = params.get('kategori') ?? 'Alla kategorier';
 
   const mine = useMemo(
     () =>
@@ -143,34 +208,75 @@ export default function JournalOverview() {
     [notes, patient],
   );
 
+  const derived = useMemo(
+    () =>
+      patient
+        ? deriveRecords({
+            patient,
+            notes: mine,
+            medications: medications.filter((m) => m.patientId === patient.id),
+            labPanels: labPanels.filter((p) => p.patientId === patient.id),
+            vaccinations: vaccinations.filter((v) => v.patientId === patient.id),
+          })
+        : [],
+    [patient, mine, medications, labPanels, vaccinations],
+  );
+
+  const categories = useMemo(
+    () => ['Alla kategorier', 'Anteckningar', ...new Set(derived.map((r) => r.category))],
+    [derived],
+  );
+
   const matching = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return mine.filter((n) => {
-      if (filter === 'osignerade' && n.status === 'signed') return false;
-      if (filter === 'signerade' && n.status !== 'signed') return false;
-      if (!q) return true;
-      const haystack = [
-        n.source,
-        ...n.sections.flatMap((s) => [s.sokord, s.text, ...(s.subsections ?? []).flatMap((x) => [x.name, x.text])]),
-        caretakerById(n.caretakerId)?.name ?? '',
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [mine, filter, query]);
+
+    const noteItems = mine
+      .filter((n) => {
+        if (category !== 'Alla kategorier' && category !== 'Anteckningar') return false;
+        if (filter === 'osignerade' && n.status === 'signed') return false;
+        if (filter === 'signerade' && n.status !== 'signed') return false;
+        if (!q) return true;
+        const haystack = [
+          n.source,
+          ...n.sections.flatMap((s) => [s.sokord, s.text, ...(s.subsections ?? []).flatMap((x) => [x.name, x.text])]),
+          caretakerById(n.caretakerId)?.name ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      })
+      .map<FeedItem>((n) => ({ kind: 'note', at: n.createdAt, note: n }));
+
+    // The signed/unsigned filter is about notes; derived records only join
+    // the feed when that filter is not narrowing.
+    const derivedItems =
+      filter === 'alla'
+        ? derived
+            .filter((r) => {
+              if (category !== 'Alla kategorier' && category !== r.category) return false;
+              if (!q) return true;
+              const haystack = [r.category, r.title, r.unit, ...r.lines.flatMap((l) => [l.label, l.value])]
+                .join(' ')
+                .toLowerCase();
+              return haystack.includes(q);
+            })
+            .map<FeedItem>((r) => ({ kind: 'derived', at: r.at, record: r }))
+        : [];
+
+    return [...noteItems, ...derivedItems].sort((a, b) => b.at.localeCompare(a.at));
+  }, [mine, derived, filter, query, category]);
 
   if (!patient) return <Navigate to={user ? '/for-vardpersonal' : '/logga-in'} replace />;
 
   const visible = matching.slice(0, shown);
 
   // Records are grouped under the year they were written, newest year first.
-  const years: Array<[number, JournalNote[]]> = [];
-  for (const n of visible) {
-    const y = new Date(n.createdAt).getFullYear();
+  const years: Array<[number, FeedItem[]]> = [];
+  for (const item of visible) {
+    const y = new Date(item.at).getFullYear();
     const last = years[years.length - 1];
-    if (last && last[0] === y) last[1].push(n);
-    else years.push([y, [n]]);
+    if (last && last[0] === y) last[1].push(item);
+    else years.push([y, [item]]);
   }
 
   return (
@@ -198,6 +304,23 @@ export default function JournalOverview() {
                 <span>
                   {matching.length} {matching.length === 1 ? 'post hittad' : 'poster hittade'}
                 </span>
+                <label>
+                  <span className="sr-only">Välj kategori</span>
+                  <select
+                    value={category}
+                    onChange={(e) => {
+                      const next = e.target.value;
+                      setParams(next === 'Alla kategorier' ? {} : { kategori: next });
+                      setShown(PAGE);
+                    }}
+                  >
+                    {categories.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <label>
                   <span className="sr-only">Filtrera journalöversikten</span>
                   <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
@@ -240,9 +363,13 @@ export default function JournalOverview() {
                 <section key={year} className="jyear">
                   <h2>{year}</h2>
                   <div className="jyear__line">
-                    {list.map((n) => (
-                      <Record key={n.id} note={n} />
-                    ))}
+                    {list.map((item) =>
+                      item.kind === 'note' ? (
+                        <Record key={item.note.id} note={item.note} />
+                      ) : (
+                        <DerivedRow key={item.record.id} record={item.record} />
+                      ),
+                    )}
                   </div>
                 </section>
               ))}
@@ -263,7 +390,7 @@ export default function JournalOverview() {
             </div>
 
             <div>
-              <JournalAside current="Journalöversikt" />
+              <JournalAside current={category === 'Alla kategorier' ? 'Journalöversikt' : category} />
             </div>
           </div>
         </div>

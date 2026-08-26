@@ -106,3 +106,22 @@
 .vaxcert dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; font-size: 0.92rem; }
 .vaxcert dt { color: var(--c-muted); }
 .vaxcert dd { margin: 0; }
+
+/* ---------- journalöversikt: derived category records ---------- */
+.jrec__lines { display: grid; gap: 8px; margin: 12px 0 0; }
+.jrec__lines > div { display: grid; grid-template-columns: 180px 1fr; gap: 12px; font-size: 0.92rem; }
+@media (max-width: 640px) { .jrec__lines > div { grid-template-columns: 1fr; gap: 2px; } }
+.jrec__lines dt { color: var(--c-muted); }
+.jrec__lines dd { margin: 0; }
+.jcats__count { color: var(--c-muted); font-weight: 400; }
+
+/* ---------- expertstöd during a live samtal ---------- */
+.assist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.assist li { border-left: 3px solid var(--c-line); padding: 4px 8px 4px 10px; border-radius: 0 6px 6px 0; }
+.assist li strong { font-size: 0.92rem; display: block; }
+.assist li p { margin: 2px 0; font-size: 0.88rem; color: var(--c-ink-2); }
+.assist__src { font-size: 0.78rem; color: var(--c-muted); }
+.assist--alert { border-left-color: var(--c-primary); background: var(--c-primary-tint); }
+.assist--medication { border-left-color: var(--c-accent-light); background: #eef2f8; }
+.assist--lab { border-left-color: var(--c-warn); background: var(--c-warn-tint); }
+.assist--derived { border-left-color: var(--c-ok); background: var(--c-ok-tint); }
