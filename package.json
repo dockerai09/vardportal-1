@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node -e \"try{require('fs').rmSync('public/desktop.ini',{force:true})}catch{}\"",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
