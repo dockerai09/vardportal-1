@@ -11,12 +11,19 @@ import EServices from './pages/EServices';
 import Journalen from './pages/Journalen';
 import JournalOverview from './pages/JournalOverview';
 import EServicePlaceholder from './pages/EServicePlaceholder';
+import Medications from './pages/Medications';
+import Appointments from './pages/Appointments';
+import LabResults from './pages/LabResults';
+import Inbox from './pages/Inbox';
+import Certificates from './pages/Certificates';
+import SymptomGuide from './pages/SymptomGuide';
 import Dashboard from './features/journalautomatisering/Dashboard';
 import NewNote from './features/journalautomatisering/NewNote';
 import LiveEncounter from './features/journalautomatisering/LiveEncounter';
 import NoteEditor from './features/journalautomatisering/NoteEditor';
 import { AuthProvider } from './services/auth';
 import { NoteProvider } from './services/noteStore';
+import { HealthProvider } from './services/healthStore';
 
 function NotFound() {
   return (
@@ -33,35 +40,38 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <NoteProvider>
-          <a className="skip-link" href="#main">Till sidans huvudinnehåll</a>
-          <Header />
-          <main id="main">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/kategori/:slug" element={<CategoryPage />} />
-              <Route path="/artikel/:slug" element={<ArticlePage />} />
-              <Route path="/sok" element={<SearchPage />} />
-              <Route path="/hitta-vard" element={<FindCare />} />
-              <Route path="/logga-in" element={<Login />} />
-              <Route path="/e-tjanster" element={<EServices />} />
-              <Route path="/e-tjanster/journalen" element={<Journalen />} />
-              <Route path="/e-tjanster/journalen/oversikt" element={<JournalOverview />} />
-              <Route path="/e-tjanster/inkorg" element={<EServicePlaceholder />} />
-              <Route path="/e-tjanster/bokade-tider" element={<EServicePlaceholder />} />
-              <Route path="/e-tjanster/provhantering" element={<EServicePlaceholder />} />
-              <Route path="/e-tjanster/stod-behandling" element={<EServicePlaceholder />} />
-              <Route path="/e-tjanster/intyg" element={<EServicePlaceholder />} />
-              <Route path="/e-tjanster/ovriga-tjanster" element={<EServicePlaceholder />} />
-              <Route path="/e-tjanster/lakemedel" element={<EServicePlaceholder />} />
-              <Route path="/e-tjanster/installningar" element={<EServicePlaceholder />} />
-              <Route path="/for-vardpersonal" element={<Dashboard />} />
-              <Route path="/for-vardpersonal/ny" element={<NewNote />} />
-              <Route path="/for-vardpersonal/samtal" element={<LiveEncounter />} />
-              <Route path="/for-vardpersonal/anteckning/:id" element={<NoteEditor />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-          <Footer />
+          <HealthProvider>
+            <a className="skip-link" href="#main">Till sidans huvudinnehåll</a>
+            <Header />
+            <main id="main">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/kategori/:slug" element={<CategoryPage />} />
+                <Route path="/artikel/:slug" element={<ArticlePage />} />
+                <Route path="/sok" element={<SearchPage />} />
+                <Route path="/hitta-vard" element={<FindCare />} />
+                <Route path="/symtomguide" element={<SymptomGuide />} />
+                <Route path="/logga-in" element={<Login />} />
+                <Route path="/e-tjanster" element={<EServices />} />
+                <Route path="/e-tjanster/journalen" element={<Journalen />} />
+                <Route path="/e-tjanster/journalen/oversikt" element={<JournalOverview />} />
+                <Route path="/e-tjanster/inkorg" element={<Inbox />} />
+                <Route path="/e-tjanster/bokade-tider" element={<Appointments />} />
+                <Route path="/e-tjanster/provhantering" element={<LabResults />} />
+                <Route path="/e-tjanster/stod-behandling" element={<EServicePlaceholder />} />
+                <Route path="/e-tjanster/intyg" element={<Certificates />} />
+                <Route path="/e-tjanster/ovriga-tjanster" element={<EServicePlaceholder />} />
+                <Route path="/e-tjanster/lakemedel" element={<Medications />} />
+                <Route path="/e-tjanster/installningar" element={<EServicePlaceholder />} />
+                <Route path="/for-vardpersonal" element={<Dashboard />} />
+                <Route path="/for-vardpersonal/ny" element={<NewNote />} />
+                <Route path="/for-vardpersonal/samtal" element={<LiveEncounter />} />
+                <Route path="/for-vardpersonal/anteckning/:id" element={<NoteEditor />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
+            <Footer />
+          </HealthProvider>
         </NoteProvider>
       </AuthProvider>
     </BrowserRouter>

@@ -5,6 +5,7 @@ import './styles/global.css';
 import './styles/layout.css';
 import './styles/feature.css';
 import './styles/journal.css';
+import './styles/health.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

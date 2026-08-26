@@ -8,13 +8,8 @@ import { EServiceChrome, MvkCrumbs } from '../components/EServiceChrome';
  * the journal is the part that is built. */
 
 const TITLES: Record<string, string> = {
-  '/e-tjanster/inkorg': 'Inkorg',
-  '/e-tjanster/bokade-tider': 'Bokade tider',
-  '/e-tjanster/provhantering': 'Egen provhantering',
   '/e-tjanster/stod-behandling': 'Stöd och behandling',
-  '/e-tjanster/intyg': 'Intyg',
   '/e-tjanster/ovriga-tjanster': 'Övriga tjänster',
-  '/e-tjanster/lakemedel': 'Läkemedelstjänster',
   '/e-tjanster/installningar': 'Inställningar',
 };
 

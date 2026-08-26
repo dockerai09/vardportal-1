@@ -18,6 +18,7 @@ export default function Home() {
             <Link to="/artikel/varden-i-sommar">Vården i sommar</Link>
             <Link to="/artikel/sa-skyddar-du-dig-mot-solen">Så skyddar du dig mot solen</Link>
             <Link to="/hitta-vard">Hitta vård nära dig</Link>
+            <Link to="/symtomguide">Symtomguiden – vad ska jag göra?</Link>
           </div>
         </div>
       </section>
